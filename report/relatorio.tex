@@ -11,7 +11,7 @@
 \emergencystretch=3em
 \usepackage{mathptmx}
 \usepackage[scaled=.92]{helvet}
-\usepackage[margin=1.9cm,top=1.7cm,bottom=1.5cm]{geometry}
+\usepackage[margin=1.74cm,top=1.4cm,bottom=1.3cm]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{graphicx}
@@ -20,18 +20,18 @@
 \usepackage{setspace}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{etoolbox}
 % hyperref antes de abntex2cite: na ordem inversa o .aux quebra em \abntnextkey.
 \usepackage[hidelinks]{hyperref}
 \usepackage[alf,abnt-full-initials=yes,abnt-etal-text=it]{abntex2cite}
 
 \input{numeros}
 
-% Aparência do projeto: Times, seções em caixa alta e negrito, parágrafo recuado, número da
-% página no canto superior direito.
-\setstretch{0.94}
-\setlength{\parindent}{1.0cm}
-\setlength{\parskip}{0pt}
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+% Tipografia limpa e equilibrada: Times, seções em caixa alta e negrito, respiro entre parágrafos.
+\setstretch{0.96}
+\setlength{\parindent}{0.75cm}
+\setlength{\parskip}{0.8pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
 \widowpenalty=10000
 \clubpenalty=10000
 \pagestyle{fancy}
@@ -40,195 +40,221 @@
 \renewcommand{\headrulewidth}{0pt}
 \fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 \titleformat{\section}{\normalfont\normalsize\bfseries\MakeUppercase}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.1ex plus .3ex}{0.6ex}
+\titlespacing*{\section}{0pt}{1.2ex plus .3ex}{0.45ex}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
-\titlespacing*{\subsection}{0pt}{0.9ex plus .3ex}{0.4ex}
+\titlespacing*{\subsection}{0pt}{0.9ex plus .3ex}{0.3ex}
+\apptocmd{\thebibliography}{\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}}{}{}
 
 % Legendas no padrão ABNT: título acima, fonte abaixo.
 \newcounter{figura}
-\newcommand{\legendafigura}[2]{\refstepcounter{figura}{\centering\small Figura~\thefigura\ --- #2\label{#1}\par}\vspace{0.8ex}}
+\newcommand{\legendafigura}[2]{\refstepcounter{figura}{\centering\small Figura~\thefigura\ --- #2\label{#1}\par}\vspace{0.7ex}}
 \newcounter{quadro}
 \newsavebox{\caixaquadro}
-\newcommand{\legendaquadro}[2]{\refstepcounter{quadro}{\centering\small Quadro~\thequadro\ --- #2\label{#1}\par}\vspace{0.8ex}}
-\newcommand{\fonteabnt}[1]{\par\vspace{0.6ex}{\centering\footnotesize #1\par}}
+\newcommand{\legendaquadro}[2]{\refstepcounter{quadro}{\centering\small Quadro~\thequadro\ --- #2\label{#1}\par}\vspace{0.7ex}}
+\newcommand{\fonteabnt}[1]{\par\vspace{0.5ex}{\centering\fontsize{8.4}{9.8}\selectfont #1\par}}
 
 \newcommand{\figura}[2]{\includegraphics[width=#2]{#1}}
 
 \begin{document}
+\thispagestyle{empty}
 
-\hypersetup{pageanchor=false}
-\begin{titlepage}
-\centering
-\vspace*{1cm}
-{\Large\bfseries Universidade de São Paulo\par}
-\vspace{0.4ex}
-{\large Faculdade de Economia, Administração, Contabilidade e Atuária\par}
+% Cabeçalho acadêmico compacto no topo da primeira página.
+\begin{center}
+{\footnotesize\textsc{Universidade de São Paulo} $\cdot$ Faculdade de Economia, Administração,
+Contabilidade e Atuária (FEA-USP)\\
+EAE1429 --- Redes Econômicas e Sociais $\cdot$ 2.º semestre de 2026 $\cdot$ São Paulo\par}
+\avisoAmostra
+\vspace{0.6ex}
+{\color{black!25}\hrule height 0.5pt}
 \vspace{1.2ex}
-{\normalsize EAE1429 --- Redes Econômicas e Sociais\par
-2.º semestre de 2026\par}
-\avisoAmostra\par
+{\Large\bfseries Redes empresariais e persistência econômica sob alternância política\par}
+\vspace{0.4ex}
+{\normalsize\itshape Evidências dos empenhos municipais no estado de São Paulo\par}
+\vspace{0.9ex}
+{\small
+Felipe Ferreira Alexandre (13963144) $\cdot$ Andrei Schoschlakow Bonifácio (14558482)\\
+Rafael Eiki Teruya (14604204) $\cdot$ João Pedro Ferreira (14582312)\par}
+\vspace{0.7ex}
+{\color{black!25}\hrule height 0.5pt}
+\end{center}
+\vspace{0.4ex}
 
-\vspace{2.6cm}
-{\large\setstretch{1.15}
-Felipe Ferreira Alexandre --- 13963144\par
-Andrei Schoschlakow Bonifácio --- 14558482\par
-Rafael Eiki Teruya --- 14604204\par
-João Pedro Ferreira --- 14582312\par}
-
-\vspace{\stretch{2}}
-{\huge\bfseries
-Redes empresariais e persistência\par
-econômica sob alternância política\par}
-\vspace{1.15ex}
-{\Large Evidências dos empenhos municipais\par
-no estado de São Paulo\par}
-
-\vspace{\stretch{3}}
-{\large São Paulo\par 2026\par}
-\vspace*{0.9cm}
-\end{titlepage}
-\hypersetup{pageanchor=true}
+\begin{quote}
+\small\setstretch{1.02}\noindent\textbf{Resumo.}
+Investigamos se a derrota eleitoral do grupo incumbente reduz a participação das fornecedoras
+ligadas a ele nos empenhos municipais e se eventuais vantagens variam com a distância na rede
+societária. Combinamos o cadastro nacional de sócios e administradores da Receita Federal, as
+doações de pessoas físicas e resultados das eleições de 2024 em \munAnalisaveis{} municípios
+paulistas (TSE) e os empenhos de 2025 (TCESP) em um desenho de regressão descontínua. Não
+encontramos evidência robusta de queda para fornecedoras diretas do incumbente nem de um
+gradiente causal por distância: a estimativa direta é imprecisa e, a um passo, o contraste
+negativo em 2025 é acompanhado de indícios pré-eleitorais na coorte do adversário, sensibilidade
+a especificações e baixa comparabilidade entre coortes, o que enfraquece sua leitura causal.
+\end{quote}
+\vspace{0.2ex}
 
 \section{Economia política}
-\citeonline{acemoglu2005} distinguem o poder formal (\textit{de jure}), conferido pelas
-instituições políticas, do poder de fato (\textit{de facto}), que resulta dos recursos com que
-os grupos se organizam e influenciam decisões. Ao moldar as regras econômicas, a disputa política
-afeta a distribuição desses recursos. Quem se beneficia das regras pode ampliar sua influência
-futura, o que ajuda a explicar a persistência das elites econômicas \cite{acemoglu2008}.
+\citeonline{acemoglu2005} distinguem o poder político formal (\textit{de jure}), conferido pelas
+instituições políticas, do poder de fato (\textit{de facto}), sustentado pelos recursos materiais
+e pela capacidade de organização coletiva com que grupos influenciam decisões públicas. No modelo
+de \citeonline{acemoglu2008}, essa distinção gera um mecanismo de compensação: quando mudanças
+institucionais ou eleitorais deslocam o poder \textit{de jure}, elites econômicas podem preservar
+vantagens ampliando ou mobilizando seu poder \textit{de facto}. Assim, a alternância política não
+implica automaticamente alternância econômica, o que explica a persistência de elites mesmo sob
+competição eleitoral.
 
-Quando o incumbente perde, outro grupo passa a decidir sobre as despesas municipais, mas os
-vínculos entre as fornecedoras podem persistir. Investigamos se a derrota reduz a participação
-das empresas diretamente ligadas ao incumbente e como os contrastes variam com a distância na
-rede. Para isso, usamos doações e vínculos societários para mapear as conexões anteriores às
-eleições paulistas de 2024 e examinamos a distribuição dos empenhos de 2025.
+Em municípios, a derrota do incumbente transfere o controle formal das despesas públicas a outro
+grupo, mas os vínculos societários entre fornecedoras podem sustentar sua presença nos mercados
+locais. À luz de \citeonline{acemoglu2008}, investigamos empiricamente se a perda do poder
+\textit{de jure} reduz a participação das empresas diretamente ligadas ao incumbente nos empenhos
+municipais e se eventuais vantagens de proximidade ao vencedor diminuem com a distância na rede
+societária. Para isso, mapeamos as conexões societárias e doações anteriores às eleições
+paulistas de 2024 e examinamos a distribuição dos empenhos de 2025.
 
-\citeonline{boas2014} encontraram ganhos em contratos federais para empresas de obras públicas
-que doaram a candidatos vitoriosos do PT à Câmara. Para eleições municipais apertadas de 2008 e
-2012, \citeonline{duarte2025} também explorou vínculos por sócios em comum e obteve estimativas
-imprecisas para as doadoras diretas. Após a proibição das doações empresariais, o número de
-empresas aumentou nos mercados municipais mais expostos \cite{guerra2025}, enquanto membros de
-famílias controladoras de companhias abertas que doavam passaram a contribuir como pessoas físicas
-\cite{balan2026}.
+Na evidência brasileira, \citeonline{boas2014} encontraram ganhos em contratos federais para
+empresas de obras públicas que doaram a deputados vitoriosos do PT, enquanto
+\citeonline{duarte2025}, em eleições municipais apertadas de 2008 e 2012, explorou vínculos por
+sócios em comum e obteve estimativas imprecisas para doadoras diretas. Após a proibição das
+doações empresariais, o número de firmas cresceu nos mercados municipais mais expostos
+\cite{guerra2025}, e membros de famílias controladoras de companhias abertas passaram a doar como
+pessoas físicas \cite{balan2026}, canal que utilizamos para mapear vínculos políticos em 2024.
 
 \section{Hipóteses}
-Chamamos o grupo incumbente de A e o adversário mais votado de B. Para cada grupo, as empresas
-semente são aquelas com um sócio ou administrador que doa à sua candidatura local. Como duas
-empresas são vizinhas quando compartilham um sócio ou administrador, medimos a distância
-$\delta_{ik}$ da empresa $i$ ao grupo $k$ pelo número de passos até a semente mais próxima
-\cite{jackson1996}. A distância vale zero para as sementes e $\infty$ quando não há caminho observado.
+Chamamos o grupo incumbente de A e o adversário mais votado de B. Para cada grupo, as
+empresas-semente são aquelas com um sócio ou administrador que doa à sua candidatura local. Como
+duas empresas são vizinhas quando compartilham um sócio ou administrador, medimos a distância
+$\delta_{ik}$ da empresa $i$ ao grupo $k$ pelo menor número de passos até uma semente
+\cite{jackson1996}: $\delta_{ik}=0$ para as sementes e $\delta_{ik}=\infty$ quando não há caminho
+observado.
 
 \par\smallskip
-\noindent
-\textbf{H1. Ligação direta.} Se A perde, a participação das suas fornecedoras-semente, como X na
-Figura~\ref{fig:exemplo}, cai em relação à das fornecedoras sem caminho observado para A ou B.
+\noindent\textbf{H1. Ligação direta.} Se A perde, a participação das suas fornecedoras-semente
+(como X na Figura~\ref{fig:exemplo}) cai em relação à das fornecedoras sem caminho observado para
+A ou B.
 
-\noindent
-\textbf{H2. Distância.} Para explorar a previsão de que a vantagem de estar ligado ao vencedor
-diminui com a distância, comparamos coortes por faixa. Na figura, Z está a zero passos de B,
-Y a um e X a dois.
+\noindent\textbf{H2. Distância.} Para explorar a previsão de que a vantagem de estar ligado ao
+vencedor diminui com a distância, comparamos coortes definidas pela distância a A e a B em cada
+faixa de passos. Na figura, Z está a zero passos de B, Y a um e X a dois.
 \par\smallskip\noindent
 \begin{minipage}{\linewidth}
 \centering
 \legendafigura{fig:exemplo}{Rede societária de exemplo}%
-\includegraphics[width=0.65\linewidth,trim=0 16bp 0 0,clip]{figura1_exemplo}
+\includegraphics[width=0.55\linewidth,trim=0 16bp 0 0,clip]{figura1_exemplo}
 \fonteabnt{Fonte: elaboração própria. Setas tracejadas representam doações. Linhas contínuas
 representam vínculos societários.}
 \end{minipage}
 \par\smallskip
 
 \section{Desenho empírico}
-Identificamos A pela candidatura do prefeito, de seu partido ou, na falta de ambas, da coligação
-que inclui o partido. A amostra reúne \munAnalisaveis{} municípios após excluir a capital,
-disputas com segundo turno e municípios sem A identificável ou sem adversário.
+Identificamos o grupo A pela candidatura do prefeito, de seu partido ou, na falta de ambas, da
+coligação que inclui o partido. A amostra reúne \munAnalisaveis{} municípios após excluir a
+capital, disputas com segundo turno e municípios sem A unívoco (incluindo rupturas com mais de um
+candidato no ramo) ou sem adversário. Em H1 e H2, acompanhamos fornecedoras com saldo líquido
+positivo (emissão mais reforços menos anulações) de janeiro de 2021 a setembro de 2024 em cada
+mercado (município $\times$ elemento de despesa). A participação em 2025 é o saldo líquido
+positivo da empresa dividido pela soma dos saldos positivos no mercado (incluindo entrantes),
+valendo zero quando essa soma é zero.
 
-A margem $M_m$ é a votação de A menos a de B em pontos percentuais (p.p.) dos votos válidos,
-de modo que $T_m=\mathbf{1}\{M_m<0\}$ indica derrota de A. Por regressão descontínua (RD),
-estimamos o salto $\beta^\ell$ no desfecho $Y_{jm}^\ell$ da coorte pré-eleitoral $\ell$ no
-município $m$, em que $j$ identifica uma empresa por elemento de despesa.
+Comparar diretamente municípios em que o incumbente perdeu com aqueles em que venceu confundiria
+a alternância com diferenças não observadas de porte econômico, capacidade fiscal, competição
+política e perfil das fornecedoras. Adotamos a regressão descontínua (RD) em eleições apertadas
+porque, perto do empate, a vitória ou derrota depende de variações quase aleatórias na votação,
+permitindo isolar o efeito local da alternância sem exigir que os municípios sejam comparáveis em
+toda a distribuição de margens. Definimos a margem $M_m$ como a votação de A menos a de B em
+pontos percentuais (p.p.) dos votos válidos, de modo que $T_m=\mathbf{1}\{M_m<0\}$ indica derrota
+de A, e estimamos o salto $\beta^\ell$ no desfecho $Y_{jm}^\ell$ da coorte pré-eleitoral $\ell$
+no município $m$, em que $j$ identifica uma empresa por elemento de despesa:
 \begin{equation}
 Y_{jm}^{\ell}=\alpha^{\ell}+\beta^{\ell}T_m+\gamma^{\ell}M_m+\theta^{\ell}T_mM_m+u_{jm}^{\ell},
-\qquad |M_m|\le b.
+\qquad |M_m|\le h.
 \end{equation}
-Se os resultados potenciais são contínuos no empate, o salto identifica o efeito local da derrota
-de A em cada coorte, definida pelos vínculos empresariais anteriores à eleição.
+Se os resultados potenciais são contínuos no empate, $\beta^\ell$ identifica o efeito local da
+derrota de A em cada coorte observada, fixada pelos vínculos anteriores à eleição. Em H1, o
+contraste subtrai do salto das sementes de A o salto das empresas sem caminho a A ou B. Em H2,
+calculamos $(\hat\beta_B(d)-\hat\beta_A(d))/2$ para cada faixa $d$ (zero, um, dois ou pelo menos
+três passos). Como uma mesma empresa pode integrar ambas as coortes, interpretar esse contraste
+como vantagem do vencedor exige coortes comparáveis e efeitos simétricos de o grupo ao qual a
+empresa já está ligada vencer ou perder a eleição.
 
-Usamos ajuste linear local com núcleo triangular, banda $b$ escolhida pelo erro quadrático médio
-estimado e correção de viés \cite{calonico2014}. Cada município tem peso um por coorte antes da
-ponderação pelo núcleo, e os intervalos de confiança (ICs) de cada coorte agrupam os erros por
-município. Para os contrastes, mantemos as bandas fixas e usamos a mesma reamostragem de
-municípios de cada lado do corte em todas as coortes. Verificamos metade e dobro de $b$, a
-densidade da margem \cite{cattaneo2020} e placebos de participação pré-eleitoral, incluindo a
-mudança entre 2021--2022 e 2023--setembro de 2024 em H1 e H2. O efeito mínimo detectável (EMD)
-supõe 80\% de poder e 5\% de significância. Os contrastes originais de H1 e H2 usam ICs nominais,
-e a correção de Holm usa a família original de testes secundários.
-\leituraDensidade{}
-
-Em H1 e H2, observamos fornecedoras com saldo líquido positivo de janeiro de 2021 a setembro de
-2024 em cada município e elemento de despesa. Para medir a participação em 2025, dividimos o saldo
-positivo da empresa pela soma dos saldos positivos no elemento, incluindo entrantes, e atribuímos
-zero à participação quando essa soma é zero. H1 subtrai do salto das sementes de A o salto das
-empresas sem caminho a A ou B, enquanto H2 calcula $(\hat\beta_B(d)-\hat\beta_A(d))/2$ para cada
-faixa $d$ (zero, um, dois ou pelo menos três passos). Uma empresa pode aparecer nas duas coortes,
-e a interpretação desse contraste como vantagem do vencedor exige coortes comparáveis e efeitos
-simétricos de ganhar e perder a ligação.
+Estimamos a equação~(1) por ajuste linear local na janela $|M_m|\le h$ com núcleo triangular,
+banda $h$ escolhida pelo erro quadrático médio estimado e correção de viés quadrática com banda
+auxiliar $b$ \cite{calonico2014}. Cada município recebe peso igual por coorte antes da ponderação
+pelo núcleo, e os intervalos de confiança (ICs) robustos de cada coorte agrupam os erros por
+município. Para os contrastes, mantemos fixas as bandas $(h,b)$ de cada coorte e aplicamos a
+mesma reamostragem de 999 réplicas municipais de cada lado do corte entre as coortes de cada
+contraste; tanto os ICs normais nominais de 95\% dos contrastes quanto o efeito mínimo detectável
+(EMD, a 80\% de poder e 5\% de significância) usam esse mesmo erro-padrão de bootstrap. Nas
+sensibilidades, variamos $h$ para $h/2$ e $2h$ igualando a banda de correção à banda alternativa,
+testamos a continuidade da densidade da margem \cite{cattaneo2020} e aplicamos placebos
+pré-eleitorais: o placebo em nível seleciona suas próprias bandas, enquanto o placebo de variação
+entre 2021--2022 e 2023--setembro de 2024 reutiliza as bandas de 2025. Os testes secundários
+recebem ajuste de Holm na família de 20 testes estimáveis (categorias de H1, H2 e H4 e contrastes
+de H4). \leituraDensidade{}
 
 \section{Rede societária}
 \label{sec:dados}
-No cadastro societário de setembro de 2024 \cite{rfb2026}, completamos quadros ausentes com
-vínculos registrados em 12/10/2024 e iniciados até 13/09/2024. Como vínculos encerrados entre
-essas datas podem faltar, a interpretação eleitoral depende da continuidade desse erro perto do
-empate. Usamos os votos e as doações do TSE \cite{tse2026}. Dada a vedação das doações
-empresariais \cite{adi4650}, identificamos as sementes pelas doações diretas de pessoas físicas
-até 5/10/2024, inclusive recursos próprios de candidatos. Ligamos os CNPJs aos empenhos
-nominais do TCESP \cite{tcesp2026}. Embora contratos ou ajustes associados cubram
-\taxaVinculacao{} do valor de 2025, todos os empenhos entram no desfecho.
+Combinamos três bases públicas: o cadastro societário da Receita Federal \cite{rfb2026}, os votos
+e doações do TSE \cite{tse2026} e os empenhos nominais do TCESP \cite{tcesp2026}. Partimos do
+cadastro de setembro de 2024 (que inclui um arquivo extraído em agosto) e completamos apenas
+empresas já cadastradas em setembro sem quadro observado usando vínculos registrados em
+12/10/2024 e iniciados até 13/09/2024; como vínculos encerrados entre essas datas podem faltar, a
+identificação depende da continuidade desse erro perto do empate. Dada a vedação às doações
+empresariais \cite{adi4650}, definimos as sementes pelas doações diretas de pessoas físicas até
+5/10/2024, inclusive recursos próprios de candidatos. Na ingestão do TCESP, mantemos empenhos de
+credores classificados como pessoa jurídica com CNPJ e elemento de despesa válidos; embora o
+pareamento de notas de empenho identifique vínculo com contrato ou ajuste para \taxaVinculacao{}
+do valor líquido de 2025, o vínculo contratual não é exigido e todos os empenhos elegíveis entram
+no desfecho.
 
-O cadastro nacional da Receita Federal dá a mesma rede para todas as cidades, e as doações
-locais definem de onde contamos os passos. Suponha que X e Y compartilhem um sócio, Y e Z
-compartilhem outro e Z forneça em duas cidades. Se uma sócia de X doa a A na primeira cidade,
-contamos dois passos até Z, via Y. Se um sócio de Y doa a A na segunda, contamos um passo até Z.
+O cadastro nacional fornece uma única rede para o estado, enquanto as doações locais definem de
+onde contamos os passos: se X e Y compartilham um sócio, Y e Z compartilham outro e Z fornece em
+duas cidades, uma doação de sócia de X na primeira cidade coloca Z a dois passos, mas uma doação
+de sócio de Y na segunda coloca Z a um passo.
 
-A rede reúne \empresasRede{} empresas distribuídas em \componentesRede{} componentes, com
-\pessoasRede{} sócios ou administradores (pessoas físicas ou jurídicas) e \vinculosRede{} vínculos.
-\perfilRede{}
-O maior componente, chamado gigante, reúne \fracGigante{} das empresas, proporção que cai para
-\fracGiganteSemArt{} quando retiramos os sócios ou administradores cuja remoção separa partes da
-rede (pontos de articulação). Associamos a empresas \taxaCruzamentoA{} dos doadores de A e
-\taxaCruzamentoB{} dos de B, identificando sementes de A em \munConexaoA{} municípios e de B em
-\munConexaoB{}.
+A rede reúne \empresasRede{} empresas em \componentesRede{} componentes, com \pessoasRede{}
+sócios ou administradores (pessoas físicas ou jurídicas) e \vinculosRede{} vínculos.
+\perfilRede{} Apesar dessa esparsidade, o maior componente (gigante) reúne \fracGigante{} das
+empresas, fração que cai para \fracGiganteSemArt{} ao retirar os sócios ou administradores cuja
+remoção desconecta partes da rede (pontos de articulação). Associamos a empresas
+\taxaCruzamentoA{} dos doadores de A e \taxaCruzamentoB{} dos de B, identificando sementes de A
+em \munConexaoA{} municípios e de B em \munConexaoB{}.
 
-Ao reconstruir a rede com o cadastro recente e um filtro por data, perdemos
-\fracVinculosPerdidos{} dos vínculos de setembro. Entre os vínculos reconstruídos,
-\fracVinculosExtras{} são extras, dos quais \fracVinculosLacuna{} constam no complemento de
-outubro de 2024.
+Para testar a sensibilidade à data cadastral, reconstruímos a rede a partir da base mais recente
+filtrada por data de entrada: perdemos \fracVinculosPerdidos{} dos vínculos de setembro e, entre
+os vínculos reconstruídos, \fracVinculosExtras{} são extras, dos quais \fracVinculosLacuna{} já
+constam no complemento de outubro de 2024.
 
 %%RESULTADOS-INICIO
 \section{Aplicação e resultados}
 \subsection{Ligação direta ao incumbente}
-\leituraHUm{}
+\leituraHUm{} Os detalhes de banda, suporte municipal e inferência constam nos
+Quadros~\ref{tab:estimativas} e~\ref{tab:categorias}.
 
 \subsection{Participação de 2025 por distância}
 \leituraHDois{}
-\placeboContrasteHDois{}
 
-A Figura~\ref{fig:rdd} resume as diferenças entre coortes em cada faixa. Para testar se o efeito
-cai com a distância, seria preciso comparar formalmente os contrastes entre faixas.
+\leituraHDoisPlacebos{}
+
+A Figura~\ref{fig:rdd} resume os contrastes por faixa de distância. Para testar formalmente se o
+efeito decresce com a distância, seria preciso comparar diretamente os contrastes entre faixas.
 
 \begin{figure}[!htb]
 \centering
-\legendafigura{fig:rdd}{Contrastes de participação nos empenhos por distância (H2)}%
-\figura{gradiente_h2}{0.53\linewidth}
-\fonteabnt{Fonte: elaboração própria. A participação é medida no elemento de despesa.
-As barras indicam ICs de 95\% por reamostragem de municípios.}
+\legendafigura{fig:rdd}{Contrastes de participação nos empenhos por distância (H2, em p.p.)}%
+\figura{gradiente_h2}{0.49\linewidth}
+\fonteabnt{Fonte: elaboração própria. Participação em pontos percentuais no elemento de despesa.
+As barras indicam ICs nominais de 95\% por 999 reamostragens municipais.}
 \end{figure}
 
 \subsection{Sensibilidade do contraste a um passo}
 \leituraSensibilidadesHDois{}
 
-Para avaliar a comparabilidade, agrupamos as observações por município, elemento de despesa e
-quintil de empenho pré-eleitoral da empresa. Na ligação direta, a soma da menor proporção das
-duas coortes em cada estrato dá uma sobreposição de \sobreposicaoDireta{}. Em cada faixa,
-reestimamos os saltos nos estratos com empresas das duas coortes.
+Para avaliar a comparabilidade entre coortes, agrupamos as observações por município, elemento de
+despesa e quintil de empenho pré-eleitoral da empresa. A soma da menor proporção das duas coortes
+por estrato resulta em sobreposição de \sobreposicaoDireta{} na ligação direta e de
+\sobreposicaoUmPasso{} a um passo. Em cada faixa, reestimamos os saltos apenas nos estratos com
+empresas de ambas as coortes. \leituraHDoisComparaveisSuporte{}
+
 \leituraHDoisComparaveis{}
 
 \subsection{Quadros de estimação e diagnósticos}
@@ -244,18 +270,20 @@ reestimamos os saltos nos estratos com empresas das duas coortes.
 \subsection{Conclusão e limitações}
 \sinteseDiscussao{}
 
-Como o cruzamento dos doadores é parcial, algumas ligações podem ficar sem registro, e o cadastro
-societário reúne graus distintos de controle e omite relações informais. Além disso, uma rede
-presente em várias cidades pode gerar dependência entre municípios, e mudanças na burocracia após
-a alternância também podem afetar os empenhos \cite{akhtari2022}. A análise cobre um ciclo
-eleitoral e um ano de empenhos, incluindo pessoal e credores públicos.
+Quatro limites principais recomendam cautela na interpretação. Primeiro, o cruzamento parcial de
+doadores pode omitir ligações existentes, enquanto o cadastro societário mistura graus distintos
+de controle e não captura vínculos informais. Segundo, uma mesma rede presente em várias cidades
+pode gerar dependência espacial entre municípios. Terceiro, a troca de governo também altera a
+burocracia local, o que pode afetar a execução dos empenhos independentemente dos vínculos
+societários \cite{akhtari2022}. Por fim, a análise cobre apenas um ciclo eleitoral e um ano de
+empenhos, incluindo pessoal e credores públicos.
 
 \noindent O \href{https://github.com/rafaelt0/redes-empresariais-alternancia-politica}{repositório}
 reúne tabelas em \texttt{results/tables/}, versões das bases em \texttt{fontes.lock.json} e
 instruções de reprodução no \texttt{README.md}.
 
 \bibliographystyle{abntex2-alf}
-\begingroup\footnotesize\setstretch{1}
+\begingroup\footnotesize\setstretch{0.94}\setlength{\parskip}{0pt}
 \bibliography{referencias}
 \endgroup
 

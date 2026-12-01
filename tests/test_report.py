@@ -4,6 +4,7 @@ from redes.report import (
     leitura_resultados,
     leitura_robustez,
     numeros_tex,
+    sintese_discussao,
     tabela_categorias,
     tabela_estimativas,
 )
@@ -48,11 +49,11 @@ def test_relatorio_le_o_resumo_real_e_distingue_o_intervalo_do_contraste():
         }
     )
     quadro = tabela_estimativas(resumo)
-    assert "-0,1234" in quadro
-    assert "-0,8912" not in quadro
-    assert "reamostragem" in quadro
+    assert "-12,34" in quadro
+    assert "-89,12" not in quadro
+    assert "reamostragens" in quadro
     categorias = tabela_categorias(resumo)
-    assert "-0,8912" in categorias
+    assert "-89,12" in categorias
     assert "18 & 20" in categorias
     assert "IC robusto" in categorias
 
@@ -71,7 +72,44 @@ def test_relatorio_mostra_o_suporte_e_o_contraste_do_recorte_comparavel(tmp_path
     ).write_csv(tmp_path / "h2_comparaveis.csv")
     texto = numeros_tex(tmp_path)
     assert "indefinida na faixa 1" in texto
-    assert r"faixa 3+, o contraste foi de 0,230 p.p. (IC de 95\% de 0,100 a 0,410)" in texto
+    assert (
+        r"Na faixa 3+, o contraste específico desse recorte foi de 0,230 p.p. "
+        r"(IC nominal de 95\% de 0,100 a 0,410 p.p.)." in texto
+    )
+
+
+def test_recorte_comparavel_nao_alega_menos_de_dez_quando_contagem_e_suficiente(tmp_path):
+    pl.DataFrame(
+        {
+            "tipo": ["categoria", "contraste"],
+            "placebo": [False, False],
+            "categoria": ["faixa_b_1", "vencedor_faixa_1"],
+            "estimavel": [False, False],
+            "motivo": ["falha no ajuste", "alguma categoria não é estimável"],
+            "municipios_tratados": [13, None],
+            "municipios_controle": [15, None],
+        }
+    ).write_csv(tmp_path / "h2_comparaveis.csv")
+    texto = numeros_tex(tmp_path)
+    assert "indefinida na faixa 1" in texto
+    assert "abaixo do mínimo de dez" not in texto
+
+
+def test_sintese_e_decomposicao_nao_inventam_h2_ausente():
+    resumo = pl.DataFrame(
+        {
+            "hipotese": ["H1", "H2"],
+            "categoria": ["conectada_menos_sem_conexao", "faixa_b_1"],
+            "tipo": ["contraste", "categoria"],
+            "resultado": ["participacao_2025", "participacao_2025"],
+            "estimativa": [-0.017, -0.081],
+            "ic_inf": [-0.16, -0.14],
+            "ic_sup": [0.13, -0.02],
+            "p_holm": [None, 0.077],
+        }
+    )
+    assert "H2" not in sintese_discussao(resumo)
+    assert "decomposição por coorte" not in leitura_resultados(resumo)["leituraHDois"]
 
 
 def test_leituras_por_hipotese_usam_formato_ptbr_e_emd():
@@ -96,7 +134,7 @@ def test_leituras_por_hipotese_usam_formato_ptbr_e_emd():
     leitura = leitura_resultados(resumo)
     assert "$p = 0{,}993$" in leitura["leituraDensidade"]
     assert "EMD é de 14,8 p.p." in leitura["leituraHUm"]
-    assert "O IC da faixa de ligação direta inclui zero." in leitura["leituraHDois"]
+    assert r"das faixas $\delta=0$ e $\delta=3+$ incluem zero." in leitura["leituraHDois"]
     assert (
         "o contraste é de 0,1 p.p. e o EMD é de 0,4 p.p. sob inferência municipal"
         in leitura["leituraHDois"]
