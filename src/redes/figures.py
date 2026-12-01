@@ -240,22 +240,31 @@ def rdd_plot(
     return fig
 
 
-def _contrastes(t: Tabelas, hipotese: str, chave: str, rotulos: dict[str, str]) -> Figure:
+def _contrastes(
+    t: Tabelas,
+    hipotese: str,
+    chave: str,
+    rotulos: dict[str, str],
+    *,
+    escala: float = 1.0,
+    eixo_y: str = "Contraste no corte",
+) -> Figure:
     resumo = t["resumo_estimacao"].filter(
         (pl.col("hipotese") == hipotese) & (pl.col("tipo") == "contraste")
     )
-    fig, ax = plt.subplots(figsize=(LARGURA_COLUNA, 2.25))
+    fig, ax = plt.subplots(figsize=(LARGURA_COLUNA * 1.12, 2.25))
     for i, valor in enumerate(rotulos):
         recorte = resumo.filter(pl.col(chave) == valor)
         linha = recorte.row(0, named=True) if recorte.height else {}
         efeito, inferior, superior = (linha.get(c) for c in ("estimativa", "ic_inf", "ic_sup"))
         if all(x is not None for x in (efeito, inferior, superior)):
+            efeito, inferior, superior = (x * escala for x in (efeito, inferior, superior))
             ax.errorbar(
                 i,
                 efeito,
                 yerr=[[efeito - inferior], [superior - efeito]],
                 fmt="o",
-                markersize=3,
+                markersize=3.2,
                 capsize=3,
                 color=CINZAS[0],
             )
@@ -265,8 +274,9 @@ def _contrastes(t: Tabelas, hipotese: str, chave: str, rotulos: dict[str, str]) 
     if not ax.containers:
         ax.set(ylim=(-0.1, 1), yticks=[0])
     ax.set_xticks(range(len(rotulos)), list(rotulos.values()))
+    ax.tick_params(axis="both", labelsize=8.5)
     ax.set_xlim(-0.5, len(rotulos) - 0.5)
-    ax.set_ylabel("Contraste no corte")
+    ax.set_ylabel(eixo_y, fontsize=9)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.4g}".replace(".", ",")))
     return fig
 
@@ -274,7 +284,12 @@ def _contrastes(t: Tabelas, hipotese: str, chave: str, rotulos: dict[str, str]) 
 @figura("gradiente_h2", ("resumo_estimacao",))
 def fig_gradiente(t: Tabelas) -> Figure:
     return _contrastes(
-        t, "H2", "categoria", {f"vencedor_faixa_{d}": f"δ = {d}" for d in ("0", "1", "2", "3+")}
+        t,
+        "H2",
+        "categoria",
+        {f"vencedor_faixa_{d}": f"δ = {d}" for d in ("0", "1", "2", "3+")},
+        escala=100.0,
+        eixo_y="Contraste no corte (p.p.)",
     )
 
 

@@ -73,10 +73,10 @@ def _valor_unidade(valor: str, unidade: str) -> str:
     return f"{valor}{unidade}" if unidade.startswith(r"\%") else f"{valor} {unidade}"
 
 
-def _intervalo(linha: dict, sufixo: str = "") -> str:
-    inferior = _numero(linha, "ic_inf" + sufixo)
-    superior = _numero(linha, "ic_sup" + sufixo)
-    return ND if ND in (inferior, superior) else f"[{inferior}, {superior}]"
+def _intervalo_pp(linha: dict, sufixo: str = "", casas: int = 2) -> str:
+    inferior = _pp(linha, "ic_inf" + sufixo, casas)
+    superior = _pp(linha, "ic_sup" + sufixo, casas)
+    return ND if ND in (inferior, superior) else f"[{inferior}; {superior}]"
 
 
 def _status_contraste(linha: dict) -> str:
@@ -103,10 +103,10 @@ def _quadro(
 ) -> str:
     return "\n".join(
         [
-            r"\par\medskip\noindent\begin{minipage}{\linewidth}\centering",
+            r"\par\smallskip\noindent\begin{minipage}{\linewidth}\centering",
             rf"\legendaquadro{{{rotulo}}}{{{titulo}}}",
-            r"\footnotesize\setstretch{1}\renewcommand{\arraystretch}{0.92}",
-            r"\setlength{\tabcolsep}{3.2pt}",
+            r"\footnotesize\setstretch{1}\renewcommand{\arraystretch}{0.95}",
+            r"\setlength{\tabcolsep}{5.0pt}",
             r"\sbox{\caixaquadro}{%",
             rf"\begin{{tabular}}{{l{'c' * (len(cabecalho) - 1)}}}",
             r"\toprule",
@@ -119,7 +119,7 @@ def _quadro(
             r"\resizebox{\linewidth}{!}{\usebox{\caixaquadro}}",
             r"\else\usebox{\caixaquadro}\fi",
             rf"\fonteabnt{{Fonte: elaboração própria. {fonte}}}",
-            r"\end{minipage}\par\medskip",
+            r"\end{minipage}\par\smallskip",
         ]
     )
 
@@ -133,34 +133,35 @@ def tabela_estimativas(resumo: pl.DataFrame) -> str:
         corpo.append(
             [
                 rotulo,
-                _numero(linha, "estimativa"),
-                _intervalo(linha),
-                _numero(linha, "estimativa_meia_banda"),
-                _numero(linha, "estimativa_dobro_banda"),
-                _numero(linha, "placebo_estimativa"),
+                _pp(linha, "estimativa", 2),
+                _intervalo_pp(linha),
+                _pp(linha, "estimativa_meia_banda", 2),
+                _pp(linha, "estimativa_dobro_banda", 2),
+                _pp(linha, "placebo_estimativa", 2),
                 _numero(linha, "placebo_p_valor", 3),
-                _numero(linha, "emd"),
+                _pp(linha, "emd", 2),
             ]
         )
     densidade = _numero(resumo.row(0, named=True), "densidade_p_valor", 3) if resumo.height else ND
     return _quadro(
         "tab:estimativas",
-        "Contrastes no corte eleitoral",
+        "Contrastes no corte eleitoral (em p.p.)",
         (
             "Hipótese",
             "Efeito",
             "IC",
-            "$b/2$",
-            "$2b$",
+            "$h/2$",
+            "$2h$",
             "Placebo",
             "$p$ do placebo",
             "EMD",
         ),
         corpo,
-        rf"Unidades conforme o desenho empírico. Estimativas corrigidas pelo viés e ICs normais "
-        rf"de 95\% por reamostragem municipal com bandas fixas. O placebo usa a participação "
-        rf"prévia. n.d. indica falta de dados ou falha no ajuste. "
-        rf"Valor-p da densidade de {densidade}.",
+        rf"Valores em pontos percentuais (p.p.), exceto $p$. Estimativas corrigidas pelo viés e "
+        rf"ICs normais nominais de 95\% por 999 reamostragens municipais com bandas $(h,b)$ fixas; "
+        rf"o EMD usa o mesmo erro-padrão. Em $h/2$ e $2h$, a banda de correção iguala a banda "
+        rf"alternativa. O placebo usa a participação prévia (jan/2021--set/2024). n.d.\ indica "
+        rf"falta de dados ou falha no ajuste. Valor-$p$ da densidade de {densidade}.",
     )
 
 
@@ -188,8 +189,8 @@ def tabela_categorias(resumo: pl.DataFrame) -> str:
             corpo.append(
                 [
                     rotulo,
-                    _numero(linha, "estimativa"),
-                    _intervalo(linha),
+                    _pp(linha, "estimativa", 2),
+                    _intervalo_pp(linha),
                     _numero(linha, "banda", 1),
                     _numero(linha, "municipios_tratados", 0),
                     _numero(linha, "municipios_controle", 0),
@@ -199,22 +200,23 @@ def tabela_categorias(resumo: pl.DataFrame) -> str:
             )
     return _quadro(
         "tab:categorias",
-        "Estimativas em categorias pré-eleitorais",
+        "Estimativas em categorias pré-eleitorais (em p.p.)",
         (
             "Categoria",
             "Efeito",
             "IC robusto",
-            "$b$",
+            "$h$",
             "Derrotas",
             "Vitórias",
             r"$p_{\mathrm{mun}}$",
             r"$p_{\mathrm{rede}}$",
         ),
         corpo,
-        r"IC robusto de 95\% com correção de viés. $b$ está em p.p. Derrotas e vitórias contam "
-        r"municípios na banda. Valores-$p$ agrupados por município ($p_{\mathrm{mun}}$) ou por "
-        r"rede ($p_{\mathrm{rede}}$, com pelo menos dez redes por lado). Poucas unidades "
-        r"fragilizam a aproximação assintótica. Outros recortes em resumo\_estimacao.csv.",
+        r"Efeito e IC robusto de 95\% (com correção de viés) em p.p.; $h$ está em p.p.\ da margem. "
+        r"Derrotas e vitórias contam municípios na banda $h$. Valores-$p$ agrupados por município "
+        r"($p_{\mathrm{mun}}$) ou por rede ($p_{\mathrm{rede}}$, com pelo menos dez redes por "
+        r"lado). Poucas unidades fragilizam a aproximação assintótica. Outros recortes em "
+        r"resumo\_estimacao.csv.",
     )
 
 
@@ -234,7 +236,7 @@ def tabela_robustez(robustez: pl.DataFrame) -> str:
         [
             rotulo,
             *(
-                _numero(linha, f"estimativa_{v}") + _marca_intervalo(linha, v)
+                _pp(linha, f"estimativa_{v}", 2) + _marca_intervalo(linha, v)
                 for v in ("principal", "sem_articulacao", "sem_pj", "sem_administrador")
             ),
         ]
@@ -243,13 +245,13 @@ def tabela_robustez(robustez: pl.DataFrame) -> str:
     ]
     return _quadro(
         "tab:robustez",
-        "Contrastes nas quatro versões da rede",
+        "Contrastes nas quatro versões da rede (em p.p.)",
         ("Hipótese", "Principal", "Sem articulação", "Sem sócios PJ", "Sem administradores"),
         corpo,
-        r"Unidades como no Quadro~\ref{tab:estimativas}. O asterisco marca os ICs de 95\% "
-        r"que excluem zero. n.d.\ indica menos de dez municípios em um dos lados. "
-        r"A coluna sem articulação recalcula as ligações diretas e os caminhos (robustez.csv). "
-        r"A variante que preserva as ligações diretas e os intervalos estão nos respectivos CSVs.",
+        r"Valores em p.p., como no Quadro~\ref{tab:estimativas}. O asterisco marca ICs nominais "
+        r"de 95\% que excluem zero. n.d.\ indica menos de dez municípios em um dos lados. "
+        r"A coluna sem articulação recalcula ligações diretas e caminhos (robustez.csv). "
+        r"A variante que preserva ligações diretas e os intervalos estão nos respectivos CSVs.",
     )
 
 
@@ -264,7 +266,10 @@ def _efeito_com_ic(linha: dict, unidade: str, casas: int = 2) -> str:
 
 
 def leitura_resultados(
-    resumo: pl.DataFrame, *, placebo_pre_b: dict | None = None
+    resumo: pl.DataFrame,
+    *,
+    placebo_pre_b: dict | None = None,
+    placebo_pre_contraste: dict | None = None,
 ) -> dict[str, str]:
     """Gera as leituras na ordem das hipóteses discutidas no artigo."""
     linhas = _indexar(resumo)
@@ -294,58 +299,86 @@ def leitura_resultados(
             f"caminho observado para A ou B foi de {_efeito_com_ic(h1, 'p.p.', 1)}"
         )
         if _status_contraste(h1) == "nulo":
-            contraste += ", intervalo que admite perdas e ganhos de participação"
+            contraste += ", intervalo amplo que admite tanto perdas quanto ganhos de participação"
         frases.append(f"{contraste}.")
         if h1.get("emd") is not None:
             frases.append(f"Nessa comparação, o EMD é de {_pp(h1, 'emd')} p.p.")
         meia_banda = h1.get("estimativa_meia_banda")
         if meia_banda is not None and h1["estimativa"] * meia_banda < 0:
-            frases.append("Com metade da banda, o contraste muda de sinal.")
+            frases.append("Além disso, com metade da banda, o contraste muda de sinal.")
 
     leituras["leituraHUm"] = " ".join(frases)
 
     h2_0 = linhas.get(("H2", "vencedor_faixa_0", "participacao_2025", "contraste"), {})
     h2_1 = linhas.get(("H2", "vencedor_faixa_1", "participacao_2025", "contraste"), {})
+    h2_2 = linhas.get(("H2", "vencedor_faixa_2", "participacao_2025", "contraste"), {})
     h2_3 = linhas.get(("H2", "vencedor_faixa_3+", "participacao_2025", "contraste"), {})
     b1 = linhas.get(("H2", "faixa_b_1", "participacao_2025", "categoria"), {})
+
     frases = []
     if h2_1.get("estimativa") is not None:
+        sinal = (
+            ", sinal oposto ao previsto sob vantagem do vencedor" if h2_1["estimativa"] < 0 else ""
+        )
+        efeito_ic = _efeito_com_ic(h2_1, "p.p.").replace("(IC de 95\\%", "(IC nominal de 95\\%")
         frases.append(
             f"No exercício exploratório de H2, o contraste a um passo foi de "
-            f"{_efeito_com_ic(h2_1, 'p.p.')} em 2025."
+            f"{efeito_ic} em 2025{sinal}."
         )
-        if (h2_1.get("placebo_estimativa") or 0) * h2_1["estimativa"] > 0 and (
-            h2_1.get("placebo_p_valor") is not None
-        ):
-            frases.append(
-                f"O contraste já tinha esse sinal no placebo de nível pré-eleitoral "
-                f"({_pp(h2_1, 'placebo_estimativa')} p.p., "
-                f"$p={_decimal_math(h2_1['placebo_p_valor'], 3)}$)."
-            )
-    if b1.get("p_holm") is not None:
+    if h2_1.get("estimativa") is not None and b1.get("p_holm") is not None:
         frases.append(
-            rf"O IC nominal refere-se ao contraste, e o salto da coorte B a um passo tem "
-            rf"$p_{{Holm}}={_decimal_math(b1['p_holm'], 3)}$ na família secundária."
+            rf"Na decomposição por coorte (Quadro~\ref{{tab:categorias}}), o resultado é puxado "
+            rf"pelo salto de 2025 na coorte a um passo de B, que tem "
+            rf"$p_{{\mathrm{{Holm}}}}={_decimal_math(b1['p_holm'], 3)}$ na família secundária."
         )
-
-    if placebo_pre_b and placebo_pre_b.get("estimativa") is not None:
-        frases.append(
-            f"No placebo de mudança pré-eleitoral, o salto para a coorte a um passo de B foi de "
-            f"{_efeito_com_ic(placebo_pre_b, 'p.p.')}."
-        )
-        if _status_contraste(placebo_pre_b) == _status_contraste(b1) == "negativo":
-            frases.append(
-                "Como a diferença nessa coorte já aparecia antes da eleição, a leitura causal "
-                "do salto de 2025 fica enfraquecida."
-            )
-    if _status_contraste(h2_0) == "nulo":
-        frases.append("O IC da faixa de ligação direta inclui zero.")
+    nulas_outras = [
+        rotulo
+        for rotulo, linha in ((r"$\delta=0$", h2_0), (r"$\delta=2$", h2_2), (r"$\delta=3+$", h2_3))
+        if _status_contraste(linha) == "nulo"
+    ]
+    if nulas_outras:
+        if len(nulas_outras) == 1:
+            sujeito = f"o IC nominal da faixa {nulas_outras[0]} inclui"
+        else:
+            sujeito = f"os ICs nominais das faixas {_juntar_lista(nulas_outras)} incluem"
+        frases.append(f"No painel principal, {sujeito} zero.")
     if _status_contraste(h2_3) == "nulo" and h2_3.get("emd") is not None:
         frases.append(
-            rf"Para as coortes em $\delta=3+$, o contraste é de {_pp(h2_3, 'estimativa')} p.p. "
+            rf"Em $\delta=3+$, o contraste é de {_pp(h2_3, 'estimativa')} p.p. "
             rf"e o EMD é de {_pp(h2_3, 'emd')} p.p. sob inferência municipal."
         )
     leituras["leituraHDois"] = " ".join(frases)
+
+    frases_placebo = []
+    if (
+        h2_1.get("estimativa") is not None
+        and (h2_1.get("placebo_estimativa") or 0) * h2_1["estimativa"] > 0
+        and h2_1.get("placebo_p_valor") is not None
+    ):
+        frases_placebo.append(
+            f"Os diagnósticos pré-eleitorais em $\\delta=1$, porém, enfraquecem a leitura causal "
+            f"de 2025: o placebo de nível já exibia o mesmo sinal "
+            f"({_pp(h2_1, 'placebo_estimativa')} p.p., "
+            f"$p={_decimal_math(h2_1['placebo_p_valor'], 3)}$)."
+        )
+    if placebo_pre_b and placebo_pre_b.get("estimativa") is not None:
+        ic_b = _efeito_com_ic(placebo_pre_b, "p.p.").replace(
+            "(IC de 95\\%", "(IC robusto de 95\\%, agrupado por município,"
+        )
+        if placebo_pre_contraste and placebo_pre_contraste.get("estimativa") is not None:
+            ic_c = _efeito_com_ic(placebo_pre_contraste, "p.p.").replace(
+                "(IC de 95\\%", "(IC nominal de 95\\% por bootstrap"
+            )
+            frases_placebo.append(
+                f"No placebo de variação pré-eleitoral, o contraste foi de {ic_c}, "
+                f"enquanto o salto da coorte a um passo de B chegou a {ic_b}."
+            )
+        else:
+            frases_placebo.append(
+                f"No placebo de variação pré-eleitoral, o salto da coorte a um passo de B foi de "
+                f"{ic_b}."
+            )
+    leituras["leituraHDoisPlacebos"] = " ".join(frases_placebo)
 
     return leituras
 
@@ -396,24 +429,53 @@ def leitura_robustez(robustez: pl.DataFrame) -> str:
 
 
 def sintese_discussao(resumo: pl.DataFrame) -> str:
-    """Abertura concreta da seção de discussão, ancorada nas estimativas e na literatura."""
+    """Abertura concreta da seção de discussão, ancorada nos resultados de H1 e H2."""
     if resumo.is_empty():
         return ""
     linhas = _indexar(resumo)
     h1 = linhas.get(("H1", "conectada_menos_sem_conexao", "participacao_2025", "contraste"), {})
-    if _status_contraste(h1) == "nulo":
-        return (
-            "Nas disputas próximas do empate, o contraste de H1 admite perdas e ganhos de "
-            "participação para as fornecedoras ligadas diretamente ao incumbente, em relação "
-            "às sem caminho observado para A ou B. Em H2, a composição pré-eleitoral das "
-            "coortes, a sensibilidade das estimativas e o peso do gigante limitam a interpretação "
-            "dos contrastes por distância."
-        )
-    return (
-        r"A evidência varia entre conexões diretas e indiretas. Para comparar esses resultados "
-        r"com \citeonline{boas2014} e \citeonline{baltrunaite2020}, consideramos os intervalos "
-        r"de confiança, os placebos pré-eleitorais e os EMDs."
+    h2_faixas = [
+        linhas.get(("H2", f"vencedor_faixa_{d}", "participacao_2025", "contraste"), {})
+        for d in ("0", "1", "2", "3+")
+    ]
+    status_h1 = _status_contraste(h1)
+    h2_presentes = [linha for linha in h2_faixas if _status_contraste(linha) != "indefinido"]
+    h2_sem_ganho_vencedor = bool(h2_presentes) and all(
+        _status_contraste(linha) != "positivo" for linha in h2_presentes
     )
+
+    if status_h1 == "nulo" and h2_sem_ganho_vencedor:
+        return (
+            "Os resultados das disputas apertadas de 2024 não sustentam de forma robusta nenhuma "
+            "das duas hipóteses. Em H1, o contraste das fornecedoras ligadas diretamente ao "
+            "incumbente frente às sem caminho observado para A ou B é impreciso e admite tanto "
+            "perdas quanto ganhos relevantes. Em H2, os indícios pré-eleitorais na coorte do "
+            "adversário, a sensibilidade das estimativas, a baixa comparabilidade e o peso do "
+            "componente gigante impedem atribuir os contrastes por distância a um efeito causal "
+            "da alternância."
+        )
+    partes = []
+    if status_h1 == "nulo":
+        partes.append(
+            "Em H1, o contraste das fornecedoras ligadas diretamente ao incumbente é impreciso e "
+            "admite perdas e ganhos de participação."
+        )
+    elif status_h1 in ("positivo", "negativo"):
+        partes.append(
+            "Em H1, o contraste direto exclui zero no IC nominal e deve ser lido junto aos "
+            "placebos pré-eleitorais e ao EMD."
+        )
+    if h2_sem_ganho_vencedor:
+        partes.append(
+            "Em H2, não emerge vantagem robusta ao vencedor por distância, diante dos "
+            "diagnósticos pré-eleitorais e da concentração no componente gigante."
+        )
+    elif h2_presentes:
+        partes.append(
+            "Em H2, os contrastes por distância devem ser avaliados em conjunto com os placebos "
+            "pré-eleitorais, a comparabilidade entre coortes e o peso do componente gigante."
+        )
+    return " ".join(partes)
 
 
 def _ler_tabela(pasta: Path, nome: str) -> pl.DataFrame:
@@ -461,18 +523,43 @@ def numeros_tex(pasta: Path, sintetica: bool = False) -> str:
     if not auditoria.is_empty():
         a = auditoria.row(0, named=True)
         if all(a.get(c) is not None for c in ("estratos", "jaccard", "correlacao_bootstrap")):
+            na_banda = (
+                f" ({decimal(100 * a['na_banda_jaccard'], 1)}\\% considerando a interseção sobre "
+                "a união das observações dentro da banda $h$ de cada coorte)"
+                if a.get("na_banda_jaccard") is not None
+                else ""
+            )
             nota_auditoria = (
-                f"Antes de aplicar as bandas, nos {decimal(a['estratos'], 0)} estratos do recorte, "
-                f"{decimal(100 * a['jaccard'], 1)}\\% das observações de uma coorte ou da outra "
-                "aparecem nas duas. Os saltos, estimados em suas respectivas bandas, têm "
-                f"correlação de {decimal(a['correlacao_bootstrap'], 3)} nas "
-                f"{decimal(a['replicas_validas'], 0)} reamostragens válidas, "
-                "o que ajuda a explicar o IC estreito do contraste."
+                f"Nos {decimal(a['estratos'], 0)} estratos do recorte, "
+                f"{decimal(100 * a['jaccard'], 1)}\\% das observações presentes em ao menos uma "
+                f"coorte aparecem em ambas antes das bandas{na_banda}. Estimados em suas "
+                f"respectivas bandas, os saltos têm correlação de "
+                f"{decimal(a['correlacao_bootstrap'], 3)} nas "
+                f"{decimal(a['replicas_validas'], 0)} reamostragens válidas, covariância que "
+                "estreita o IC do contraste sob reamostragem municipal."
             )
     verificacoes = leitura_sensibilidades(pasta)
 
     def texto_verificacoes(frases: list[str]) -> str:
         return " ".join(frases).replace("%", r"\%").replace("δ = 1", r"$\delta=1$")
+
+    linhas_resumo = _indexar(resumo)
+    h2_3_principal = linhas_resumo.get(
+        ("H2", "vencedor_faixa_3+", "participacao_2025", "contraste"), {}
+    ).get("estimativa")
+    suporte_comp, estimadas_comp = leitura_h2_comparaveis(
+        h2_comparaveis.iter_rows(named=True),
+        contraste_principal_3mais=h2_3_principal,
+    )
+    bloco_3mais = " ".join(
+        p
+        for p in (
+            estimadas_comp.replace("%", r"\%"),
+            nota_auditoria,
+            limite_h2(pasta).replace("%", r"\%"),
+        )
+        if p
+    )
 
     numeros = Numeros.ler(pasta)
     campos = {
@@ -485,21 +572,19 @@ def numeros_tex(pasta: Path, sintetica: bool = False) -> str:
             placebo_pre_b=placebo_pre.get(
                 ("H2", "faixa_b_1", "variacao_pre_periodos", "categoria")
             ),
+            placebo_pre_contraste=placebo_pre.get(
+                ("H2", "vencedor_faixa_1", "variacao_pre_periodos", "contraste")
+            ),
         ),
         "leituraRobustez": leitura_robustez(robustez),
         "placeboContrasteHDois": texto_verificacoes(verificacoes["placebo H2"]),
         "leituraSensibilidadesHDois": texto_verificacoes(verificacoes["sensibilidade H2"]),
-        "leituraSensibilidades": texto_verificacoes(verificacoes["gerais"])
-        .replace("(DP ", "(desvio-padrão de ")
-        .replace("CNPJ", "cadastro de pessoa jurídica"),
+        "leituraSensibilidades": texto_verificacoes(verificacoes["gerais"]).replace(
+            "(DP ", "(desvio-padrão de "
+        ),
         "sinteseDiscussao": sintese_discussao(resumo),
-        "leituraHDoisComparaveis": leitura_h2_comparaveis(
-            h2_comparaveis.iter_rows(named=True)
-        ).replace("%", r"\%")
-        + " "
-        + nota_auditoria
-        + " "
-        + limite_h2(pasta).replace("%", r"\%"),
+        "leituraHDoisComparaveisSuporte": suporte_comp.replace("%", r"\%"),
+        "leituraHDoisComparaveis": bloco_3mais,
         "avisoAmostra": r"\textbf{Amostra sintética para teste.}" if sintetica else "",
     }
     return escrever_macros(numeros) + "".join(

@@ -27,14 +27,27 @@ def piso_gigante_h2(pasta: Path) -> float | None:
 
 
 def limite_h2(pasta: Path) -> str:
+    arquivo = pasta / "concentracao_gigante_h2.csv"
     piso = piso_gigante_h2(pasta)
     if piso is None:
         return ""
+    coortes = pl.read_csv(arquivo).filter((pl.col("faixa") == "3+") & (pl.col("janela") == "h"))
+    sem_suporte_fora = (
+        "suporte_minimo_sem_gigante" in coortes.columns
+        and not coortes["suporte_minimo_sem_gigante"].any()
+    )
+    fora = (
+        ", e nenhuma coorte mantém suporte mínimo fora dele, o que limita a generalização a "
+        "outros componentes"
+        if sem_suporte_fora
+        else ", o que limita a generalização a outros componentes"
+    )
     return (
         f"Como ao menos {decimal(100 * piso, 0)}% das observações de H2 na faixa 3+ pertencem "
-        "ao gigante, tanto nas bandas principais como nas comparáveis, a generalização a outros "
-        "componentes é limitada. O IC é condicional à inferência municipal, que trata os "
-        "municípios como independentes."
+        f"ao gigante, tanto nas bandas principais como nas comparáveis{fora}. Além disso, o IC "
+        "é condicional à inferência municipal: o bootstrap trata os municípios como independentes "
+        "e não incorpora correlação entre municípios, deixando a dependência espacial sem "
+        "verificação adequada sob tamanha concentração no gigante."
     )
 
 
@@ -48,9 +61,10 @@ def leitura(pasta: Path) -> dict[str, list[str]]:
     if variacao.get("estimavel"):
         est, inf, sup = (decimal(100 * variacao[c], 2) for c in ("estimativa", "ic_inf", "ic_sup"))
         frases.append(
-            f"Em H2 (δ = 1), usar a mudança de participação do pré para o pós-eleitoral dá "
-            f"um contraste de {est} p.p. "
-            f"(IC de 95% de {inf} a {sup} p.p.)."
+            f"Em H2 (δ = 1), substituir o nível de 2025 pela diferença pós menos pré "
+            f"(participação em 2025 menos a acumulada de janeiro de 2021 a setembro de 2024, "
+            f"com as bandas originais de 2025) altera o contraste para {est} p.p. "
+            f"(IC nominal de 95% de {inf} a {sup} p.p.)."
         )
     auto = _linha(
         pasta, "sensibilidade_sem_autofinanciamento", tipo="contraste", categoria="vencedor_faixa_1"
@@ -58,19 +72,19 @@ def leitura(pasta: Path) -> dict[str, list[str]]:
     if auto.get("estimavel"):
         est, inf, sup = (decimal(100 * auto[c], 2) for c in ("estimativa", "ic_inf", "ic_sup"))
         frases.append(
-            f"Ao excluir o autofinanciamento, o contraste a um passo é de {est} p.p. "
-            f"(IC de 95% de {inf} a {sup} p.p.)."
+            f"Ao excluir o autofinanciamento, o contraste a um passo passa para {est} p.p. "
+            f"(IC nominal de 95% de {inf} a {sup} p.p.)."
         )
     if all(
         linha.get("estimavel") and linha["ic_inf"] <= 0 <= linha["ic_sup"]
         for linha in (variacao, auto)
     ):
-        frases.append("Os intervalos das duas especificações incluem zero.")
+        frases.append("Em ambas as especificações, o intervalo inclui zero.")
     setembro = _linha(
         pasta, "sensibilidade_apenas_setembro", tipo="contraste", categoria="vencedor_faixa_1"
     )
     if setembro and not setembro.get("estimavel"):
-        frases.append("Com apenas o cadastro de setembro, H2 a um passo fica sem suporte.")
+        frases.append("Com apenas o cadastro de setembro, a faixa de um passo fica sem suporte.")
     verificacoes["sensibilidade H2"] = frases
 
     frases = []
@@ -138,8 +152,9 @@ def leitura(pasta: Path) -> dict[str, list[str]]:
     )
     if zeros.get("sem_empenho") is not None and zeros.get("fracao") is not None:
         frases.append(
-            f"No painel completo, {decimal(zeros['sem_empenho'], 0)} observações diretas a A "
-            f"nas vitórias ({decimal(100 * zeros['fracao'], 1)}%) têm mercado zerado em 2025."
+            f"Por fim, no painel completo, {decimal(zeros['sem_empenho'], 0)} observações diretas "
+            f"a A nas vitórias ({decimal(100 * zeros['fracao'], 1)}%) pertencem a mercados sem "
+            "saldo líquido positivo em 2025."
         )
     verificacoes["gerais"] = frases
     return verificacoes

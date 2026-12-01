@@ -134,11 +134,28 @@ def pontos_percentuais(v: float, casas: int = 1) -> str:
     return ("+" if v > 0 and not texto.startswith("-") else "") + texto + " p.p."
 
 
-def leitura_h2_comparaveis(linhas: Iterator[dict]) -> str:
-    """Descreve o suporte e os contrastes estimáveis da análise de sensibilidade."""
+def leitura_h2_comparaveis(
+    linhas: Iterator[dict], *, contraste_principal_3mais: float | None = None
+) -> tuple[str, str]:
+    """Descreve suporte das faixas indefinidas e os contrastes estimáveis do recorte comparável."""
+    registros = list(linhas)
     estimadas = []
     sem_estimativa = []
-    for linha in linhas:
+    suporte_faixa_1: tuple[int, int] | None = None
+    for linha in registros:
+        if (
+            linha.get("tipo") == "categoria"
+            and not linha.get("placebo")
+            and linha.get("categoria") in ("faixa_a_1", "faixa_b_1")
+            and not linha.get("estimavel")
+            and linha.get("municipios_tratados") is not None
+            and linha.get("municipios_controle") is not None
+        ):
+            tratados = int(linha["municipios_tratados"])
+            controle = int(linha["municipios_controle"])
+            motivo = str(linha.get("motivo") or "")
+            if min(tratados, controle) < 10 and (not motivo or "menos de 10" in motivo):
+                suporte_faixa_1 = (tratados, controle)
         if linha["tipo"] != "contraste" or linha["placebo"]:
             continue
         faixa = linha["categoria"].rsplit("_", 1)[1]
@@ -146,19 +163,40 @@ def leitura_h2_comparaveis(linhas: Iterator[dict]) -> str:
             efeito, inf, sup = (
                 decimal(100 * linha[c], 3) for c in ("estimativa", "ic_inf", "ic_sup")
             )
-            estimadas.append(
-                f"No recorte comparável da faixa {faixa}, o contraste foi de {efeito} p.p. "
-                f"(IC de 95% de {inf} a {sup})."
-            )
+            if faixa == "3+" and contraste_principal_3mais is not None:
+                principal = decimal(100 * contraste_principal_3mais, 3)
+                estimadas.append(
+                    f"Na faixa {faixa}, o contraste pontual quase não muda entre o painel "
+                    f"principal ({principal} p.p.) e o recorte comparável ({efeito} p.p., "
+                    f"IC nominal de 95% de {inf} a {sup} p.p.); a mudança visível está no "
+                    "estreitamento do IC."
+                )
+            else:
+                estimadas.append(
+                    f"Na faixa {faixa}, o contraste específico desse recorte foi de {efeito} p.p. "
+                    f"(IC nominal de 95% de {inf} a {sup} p.p.)."
+                )
         else:
             sem_estimativa.append(faixa)
-    frases = []
+    suporte_texto = ""
     if sem_estimativa:
-        faixas = ", ".join(sem_estimativa)
-        recorte = "na faixa" if len(sem_estimativa) == 1 else "nas faixas"
-        frases.append(f"No recorte comparável, a estimação ficou indefinida {recorte} {faixas}.")
-    frases.extend(estimadas)
-    return " ".join(frases)
+        if len(sem_estimativa) == 1:
+            faixas = sem_estimativa[0]
+            recorte = "na faixa"
+        else:
+            faixas = ", ".join(sem_estimativa[:-1]) + " e " + sem_estimativa[-1]
+            recorte = "nas faixas"
+        detalhe_suporte = (
+            f" (a um passo, restam apenas {suporte_faixa_1[0]} municípios com derrota e "
+            f"{suporte_faixa_1[1]} com vitória, abaixo do mínimo de dez por lado)"
+            if "1" in sem_estimativa and suporte_faixa_1 is not None
+            else ""
+        )
+        suporte_texto = (
+            f"Nesse recorte comparável, a estimação ficou indefinida {recorte} {faixas}"
+            f"{detalhe_suporte}."
+        )
+    return suporte_texto, " ".join(estimadas)
 
 
 def reais_bilhoes(v: float, casas: int = 1) -> str:
@@ -323,6 +361,9 @@ DESTAQUES: tuple[Destaque, ...] = (
     ),
     Destaque(
         "sobreposicaoDireta", "comparabilidade_h2", ("0",), "sobreposicao_mercado_porte", "pct"
+    ),
+    Destaque(
+        "sobreposicaoUmPasso", "comparabilidade_h2", ("1",), "sobreposicao_mercado_porte", "pct"
     ),
     Destaque("permanenciaComLigacao", "permanencia_h4", ("50", "true"), "permanencia", "pct"),
     Destaque("permanenciaSemLigacao", "permanencia_h4", ("50", "false"), "permanencia", "pct"),
